@@ -11,7 +11,7 @@ knitr::opts_chunk$set(fig.pos = "!H", out.extra = "")
 ```
 
 
-**Original Prompt:** 
+**Original Prompt:**
 
 # General Guidelines
 
@@ -20,13 +20,13 @@ The following are some immediate action items to complete. They present a starti
 1. Read up on what Principal Component is and how we use it in the textbook  
 `An_Introduction_to_Statistical_Learning.pdf`, Section 10.2, page 374 - 385. Make sure to get a good understanding of what PCA, how we interpret the components and how we visualize them. 
 
-2. The dataset `Congress Voting 9-13-22 to 9-30-22.csv` contains data on 438 congressmen of the United States, as well as their voting behaviors for the month of September 2022 (right before midterm elections!). For each row and column, a 1 is placed there if the congresperson voted in favor of the proposal, while a 0 if they did not vote in favor. Your first task is cleaning this dataset so we can perform PCA with it.
+2. The dataset `Congress Voting 9-13-22 to 9-30-22.csv` contains data on 438 congressmen of the United States, as well as their voting behaviors for the month of September 2022 (right before midterm elections!). For each row and column, a 1 is placed there if the congressperson voted in favor of the proposal, while a 0 if they did not vote in favor. Your first task is cleaning this dataset so we can perform PCA with it.
 
-    a. Some congresspersons have obstained or were absent from voting. This can cause issues for us down the road as we look to perform numerical analysis. For these individuals, replace the `NA` values with the average from each vote (that is, the average of 0's and 1's in the given column).
+    a. Some congresspersons have abstained or were absent from voting. This can cause issues for us down the road as we look to perform numerical analysis. For these individuals, replace the `NA` values with the average from each vote (that is, the average of 0's and 1's in the given column).
     
     b. As you read in the literature, we often prefer to scale the data, otherwise the magnitude to certain variables dominates the associations between the variables in the sample. For each column, standardize the data by subtracting the mean and dividing by the standard deviation
     
-3. At the bottom of page 377, take note of the footnote. 
+3. At the bottom of page 377, take note of the footnote.
 
     _The principal component directions $\phi_1, \phi_2, \phi_3,...$ are the ordered sequence of eigenvectors of the matrix $X^TX$, and the variances of the components are the eigenvalues._
     
