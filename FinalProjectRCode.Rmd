@@ -66,9 +66,22 @@ legend("topleft", c("Democrat", "Republican"), col = c("slateblue2", "indianred1
 ```
 
 ```{r - Step 11}
+stopifnot(all(ifelse(members$party_code == 100, "D", "R") == party)) # stops if parties don't match
 
+toward_R = sign(mean(scores[party == "R", 1]) - mean(scores[party == "D", 1]))
+dems = which(party == "D")
+closest = dems[order(scores[dems, 1] * toward_R, decreasing = TRUE)][1:5]
+
+print(data.frame(name = members$name[closest], state = members$state_abbrev[closest],
+                 yes = rowSums(raw[closest, ] == 1, na.rm = TRUE),
+                 zero = rowSums(raw[closest, ] == 0, na.rm = TRUE)))
 ```
 
 ```{r - Step 12}
-
+majority = as.numeric(colMeans(raw[dems, ], na.rm = TRUE) > 0.5)
+for (i in closest) {
+  differs = which(unlist(raw[i, ]) != majority)
+  cat("\n", members$name[i], ": differs on", length(differs), "votes\n")
+  print(head(bills$description[differs], 5))
+}
 ```
