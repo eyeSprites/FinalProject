@@ -15,6 +15,53 @@ colors = ifelse(party == "D", "slateblue2", "indianred1")
 
 ```{r - Step 2}
 filled = raw
-for (j in seq_along(filled)) filled[is.na(filled[, j]), j] <- mean(filled[, j], na.rm = TRUE)
+for (j in seq_along(filled)) filled[is.na(filled[, j]), j] = mean(filled[, j], na.rm = TRUE)
 X = scale(as.matrix(filled))
+```
+
+```{r - Step 3}
+XtX = t(X) %*% X
+dim(XtX)
+```
+
+```{r - Step 4}
+e1 = eigen(XtX)
+head(e1$values)
+```
+
+```{r - Step 5}
+C  = cov(X)
+e2 = eigen(C)
+print(range(XtX / C)) # every entry differs by n - 1
+print(head(e1$values / e2$values)) # so do the eigenvalues
+print(max(abs(abs(e1$vectors[, 1:5]) - abs(e2$vectors[, 1:5])))) # ~0: same directions
+```
+
+```{r - Step 6}
+pca = prcomp(X, center = FALSE, scale. = FALSE)
+head(pca$rotation[, 1:2])
+```
+
+```{r - Step 7}
+
+```
+
+```{r - Step 8}
+
+```
+
+```{r - Step 9}
+
+```
+
+```{r - Step 10}
+
+```
+
+```{r - Step 11}
+
+```
+
+```{r - Step 12}
+
 ```
