@@ -1,0 +1,81 @@
+---
+title: "Principal Component Analysis of House Voting, September 2022"
+author: "Matt Keller and Nic Mastoridis"
+date: "Math 350 Final Project, Fall 2026"
+output:
+  pdf_document:
+    extra_dependencies: ["float"]
+    number_sections: true
+fontsize: 11pt
+geometry: margin=1in
+header-includes:
+  - \usepackage{booktabs}
+---
+
+# Introduction
+
+Between September 13th and 30th of 2022, the U.S. House of Representatives held 44 roll-call votes. Each of the 439 members recorded a vote over the 44 questions given, which cannot be viewed directly. In this project we ask if the table can be compressed into two columns. The political based questions are put into two columns based on if they answered Republican or Democrat.
+
+Each vote is 1 if a member voted yes and 0 otherwise, with missing values for no vote. The main goals were to compute the principal components from first principles and check the covariance-matrix shortcut, measure how much variance the first components capture, and plot members in the plane of the first two components, colored by party, and identify Democrats who vote like Republicans.
+
+# Approach
+
+Let $x_{ij}\in\{0,1\}$ be member $i$'s vote on bill $j$. Missing votes were replaced by the mean vote on that bill, and each column was then standardized,
+$$
+\tilde{x}_{ij} = \frac{x_{ij}-\bar{x}_j}{s_j},
+$$
+so that lopsided votes do not dominate. Party was left out of the matrix $X=(\tilde{x}_{ij})$ and used only for coloring.
+
+Following James et al. (2013, Sec. 10.2), the principal component directions $\phi_1,\phi_2,\dots$ are the eigenvectors of $X^TX$, ordered by eigenvalues $\lambda_1\ge\lambda_2\ge\cdots$, and the proportion of variance explained (PVE) by component $k$ is
+$$
+\mathrm{PVE}_k = \frac{\lambda_k}{\sum_{j}\lambda_j}.
+$$
+We computed the eigendecomposition of $X^TX$ and, separately, of the covariance matrix $C = \frac{1}{n-1}X^TX$, then compared them. I also ran R's built-in principal component routine. Members were projected onto the first two components by $Z = X\,[\phi_1\ \phi_2]$, giving each member a PC1 and PC2 score. To find possible defectors, I ranked Democrats by PC1 score, took the five nearest the Republican side, counted their yes and not-yes votes, and compared each of their votes with the Democratic majority position (yes if more than half of voting Democrats voted yes).
+
+# Results
+
+Since $X^TX=(n-1)C$, every entry of $X^TX$ is $n-1=438$ times the matching entry of $C$, and the computed ratio was exactly 438. The eigenvalues show the same factor of 438, and the largest difference between the first five eigenvectors of the two matrices was about $1.3\times 10^{-14}$, which is rounding error. R's built-in routine computes the same components through the singular value decomposition of $X$. So the only difference between the routes is the scale of the eigenvalues.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{fig_pve.png}{\includegraphics[height=2.3in]{fig_pve.png}}{\fbox{\parbox{0.9\textwidth}{\centering Figure 1 missing: put fig\_pve.png in this folder}}}
+\caption{Left: proportion of variance explained by each principal component. Right: cumulative proportion. The first two components account for most of the variance.}
+\end{figure}
+
+Figure 1 divides each eigenvalue by the sum of all eigenvalues (left) and then accumulates those proportions (right). The first component explains 71.5\% of the variance and the second 12.0\%, together 83.5\%. Each later component explains under 2\%, so two dimensions are a reliable summary.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{fig_scatter.png}{\includegraphics[height=2.7in]{fig_scatter.png}}{\fbox{\parbox{0.9\textwidth}{\centering Figure 2 missing: put fig\_scatter.png in this folder}}}
+\caption{House members on the first two principal components (Democrats blue, Republicans red). The few blue points at the bottom right, beside the Republican arc, are discussed below.}
+\end{figure}
+
+Figure 2 plots each member's PC1 and PC2 scores. The parties are almost completely separated along PC1, so PC1 acts as a party-line axis even though party was never used. Democrats form a tight cluster on the left, while Republicans spread along a curved arc on the right, mostly along PC2. This suggests Republicans voted less uniformly than Democrats on these bills, though I did not investigate which bills drive PC2.
+
+\begin{table}[H]
+\centering
+\caption{The five Democrats with the highest PC1 scores. ``Differs'' counts votes where the member differed from the Democratic majority, out of 44 roll calls.}
+\begin{tabular}{llrrr}
+\toprule
+Member & State & Yes & Not yes & Differs \\
+\midrule
+San Nicolas, Michael & GU & 1 & 41 & 38 \\
+Norton, Eleanor Holmes & DC & 1 & 42 & 38 \\
+Plaskett, Stacey E. & VI & 2 & 42 & 38 \\
+Sablan, Gregorio Kilili Camacho & MP & 2 & 42 & 38 \\
+Pelosi, Nancy & CA & 4 & 40 & 36 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure 1 shows the five Democrats nearest the Republican cluster. Each voted yes on only one of the four bills, which is not a moderate Democrat would vote. Four are delegates from Guam, the District of Columbia, the U.S. Virgin Islands, and the Northern Mariana Islands, who cannot vote on final passage of bills, and the fifth is Nancy Pelosi, then Speaker, who by custom rarely votes. The bills on which all five differed from the Democratic majority are ordinary ones, such as a drone infrastructure grant act, a wildfire recovery act, and an aviation preparedness act. These members are therefore not ideological defectors since not voting looks like no in the code.
+
+# Discussion and Conclusions
+
+A month of roll-call votes on 44 bills is summarized well by two columns which is one found without knowledge of party, explains 71.5\% of the variance and nearly separates the parties, and two which captures 83.5\%. This indicates that party is the dominant organizing force in House voting. The goal of finding Democrats who vote like Republicans gave a different result than expected, only because the closest members are four non-voting delegates and the Speaker. PCA on these data detects how often a member casts a yes, not only ideology.
+
+The main limitation is the 0 and 1 coding, which cannot distinguish a no vote from an absence, a vote of present, or ineligibility to vote. Mean imputation also pulls missing values toward the center, and one month of votes may not be typical. Next steps include removing the delegates and the Speaker, or redoing the code so non-votes mark as missing, and rerunning the analysis to see whether any voting Democrats sit near the Republican cluster, identifying which bills load most heavily on PC2, and repeating the analysis over a longer period.
+
+# References {-}
+
+James, G., Witten, D., Hastie, T., and Tibshirani, R. (2013). *An Introduction to Statistical Learning with Applications in R*. Springer.
